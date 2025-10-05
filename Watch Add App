@@ -1,0 +1,122 @@
+<!doctype html>
+
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ad Rotator - Demo</title>
+  <style>
+    body{font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto, "Helvetica Neue",Arial;margin:0;background:#f6f7fb;color:#111}
+    header{background:#0b63d3;color:white;padding:14px 18px;border-bottom:4px solid rgba(0,0,0,0.05)}
+    .container{max-width:900px;margin:18px auto;padding:12px}
+    .card{background:white;padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(12,20,40,0.06);margin-bottom:14px}
+    label{display:block;margin-bottom:6px;font-weight:600}
+    input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #e2e6ef}
+    button{padding:10px 14px;border-radius:8px;border:0;background:#0b63d3;color:#fff;font-weight:600}
+    .links{display:flex;gap:8px;flex-wrap:wrap}
+    .links button{background:#eee;color:#222;padding:8px 10px}
+    iframe{width:100%;height:520px;border-radius:8px;border:1px solid #dfe6f4}
+    .small{font-size:13px;color:#555}
+    .warn{background:#fff3cd;padding:10px;border-radius:8px;border:1px solid #ffeeba}
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Ad Rotator — Demo (WebView friendly)</strong>
+  </header>  <div class="container">
+    <div class="card">
+      <p class="small">নিচে তোমার Adsterra, Advertica, Monetag এর direct links যুক্ত করা হয়েছে। এই same HTML ফাইলটি host করে Android WebView এ লোড করলেই কাজ করবে।</p><label>Sign up (ডেমো):</label>
+  <div style="display:flex;gap:8px;">
+    <input id="email" type="text" placeholder="ইমেইল বসাও (example@example.com)" />
+    <button onclick="signup()">Sign up</button>
+  </div>
+  <p id="signupMsg" class="small" style="margin-top:8px;color:green"></p>
+</div>
+
+<div class="card">
+  <div class="small warn">
+    <strong>গুরুত্বপূর্ণ:</strong> Google Play Store ও বিজ্ঞাপন নেটওয়ার্কের policy রক্ষা করো — শুধুই বিজ্ঞাপন দেখানোর উদ্দেশ্যে অ্যাপ বানালে Play Store নীতি ভঙ্গ হতে পারে।
+  </div>
+</div>
+
+<div class="card">
+  <label>Quick controls:</label>
+  <div class="links">
+    <button onclick="showAd(0)">Show Adsterra</button>
+    <button onclick="showAd(1)">Show Advertica</button>
+    <button onclick="showAd(2)">Show Monetag</button>
+    <button onclick="rotateStart()">Start Auto-Rotate</button>
+    <button onclick="rotateStop()">Stop Auto-Rotate</button>
+  </div>
+  <p class="small" style="margin-top:8px">Auto-rotate সময় ডিফল্ট: 20 সেকেন্ড — চাইলে কোডে পরিবর্তন করবে।</p>
+</div>
+
+<div class="card">
+  <label>Ad display area (iframe)</label>
+  <iframe id="adFrame" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" srcdoc="<p style=\'padding:20px;font-family:system-ui\'>No ad loaded yet.</p>"></iframe>
+  <p class="small" style="margin-top:8px">Note: some ad smartlinks open popups/new tabs — WebView behaviour depends on the Android WebView settings (should allow popups if you want new windows).</p>
+</div>
+
+<div class="card small">
+  <strong>How to use in Android WebView (short):</strong>
+  <ol>
+    <li>Host this HTML on a server or include it as local asset (assets/www/index.html).</li>
+    <li>In your Android app, load it with <code>webView.loadUrl("file:///android_asset/index.html");</code> or <code>webView.loadUrl("https://yourserver.com/index.html");</code></li>
+    <li>Enable JavaScript and set WebViewClient to handle redirects/popups appropriately.</li>
+  </ol>
+</div>
+
+  </div>  <script>
+    // ====== YOUR DIRECT LINKS (Already Updated) ======
+    var adLinks = [
+      'https://www.revenuecpmgate.com/nt8ra0du?key=9a750b35fe0f0dd5b9ca1fc0253fcb91',
+      'https://data527.click/e7439ebb337b9b0f5bcf/35455e764c/?placementName=default',
+      'https://otieu.com/4/9976640'
+    ];
+    // ================================================
+
+    var current = 0;
+    var rotateTimer = null;
+    var rotateIntervalSec = 20; // change this if you want faster/slower rotation
+
+    function safeUrlForIframe(url){
+      var doc = `<!doctype html><html><head><meta charset=\"utf-8\"></head><body style=\"margin:0;padding:0;overflow:hidden;\"><script>location.replace(${JSON.stringify(url)});</script></body></html>`;return 'data:text/html;base64,' + btoa(unescape(encodeURIComponent(doc)));
+}
+
+function showAd(index){
+  if(!adLinks[index]){
+    alert('Link না পাওয়া গেছে — কোডে সঠিকভাবে ডিপ্লেস করো।');
+    return;
+  }
+  current = index;
+  var frame = document.getElementById('adFrame');
+  try{
+    frame.src = safeUrlForIframe(adLinks[index]);
+  }catch(e){
+    frame.src = adLinks[index];
+  }
+}
+
+function rotateStart(){
+  rotateStop();
+  rotateTimer = setInterval(function(){
+    current = (current + 1) % adLinks.length;
+    showAd(current);
+  }, rotateIntervalSec * 1000);
+  showAd(current);
+}
+function rotateStop(){ if(rotateTimer) clearInterval(rotateTimer); rotateTimer = null; }
+
+function signup(){
+  var e = document.getElementById('email').value.trim();
+  if(!e) return alert('ইমেইল বসাও');
+  var users = JSON.parse(localStorage.getItem('users_v1') || '[]');
+  if(users.indexOf(e) === -1){ users.push(e); localStorage.setItem('users_v1', JSON.stringify(users)); document.getElementById('signupMsg').textContent = 'Sign up complete — welcome!'; }
+  else document.getElementById('signupMsg').textContent = 'Already signed up.';
+}
+
+console.log('AdRotator ready with your direct links');
+
+  </script>
+</body>
+</html>
